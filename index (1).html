@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkulator Mining Monzero (XMZ)</title>
+<meta name="description" content="Perkiraan hadiah mining XMZ harian, mingguan dan bulanan berdasarkan hashrate Anda dan data jaringan langsung. Biaya listrik juga dihitung.">
+<meta name="google-site-verification" content="XXXXXXX">
+<style>
+:root {
+  --bg: #f4f7f6;
+  --card: #ffffff;
+  --text: #1a2e28;
+  --muted: #5a6e68;
+  --accent: #2d6a4f;
+  --accent-hover: #1b4332;
+  --border: #d8e2df;
+  --good: #1b7a3a;
+  --warn: #b45309;
+  --radius: 12px;
+  --gap: 16px;
+  --btn-h: 48px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121916;
+    --card: #1c2622;
+    --text: #e8f0ed;
+    --muted: #a0b0aa;
+    --accent: #52b788;
+    --accent-hover: #74c69d;
+    --border: #2a3a34;
+    --good: #52b788;
+    --warn: #f4a261;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  font-size: 16px;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px;
+}
+.top-wallet {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--gap);
+}
+.wallet-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--btn-h);
+  padding: 0 20px;
+  background: var(--accent);
+  color: #fff !important;
+  border-radius: var(--radius);
+  font-weight: 600;
+  text-decoration: none;
+}
+.wallet-link:hover { background: var(--accent-hover); text-decoration: none; }
+h1 { font-size: 1.75rem; margin: 0 0 8px; }
+h2 { font-size: 1.25rem; margin: 24px 0 12px; }
+.lead { color: var(--muted); margin: 0 0 20px; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--gap);
+  margin-bottom: var(--gap);
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.stat {
+  min-height: 2.5em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.stat.muted { font-weight: normal; color: var(--muted); }
+label { display: block; margin-bottom: 4px; font-weight: 500; }
+input[type="number"], input[type="text"] {
+  width: 100%;
+  min-height: var(--btn-h);
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+input:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--btn-h);
+  padding: 0 24px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+}
+.btn:hover { background: var(--accent-hover); }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.results .stat { font-size: 1.1rem; }
+.error {
+  background: #fef2f2;
+  color: #991b1b;
+  padding: 12px;
+  border-radius: 8px;
+  margin: 12px 0;
+}
+@media (prefers-color-scheme: dark) {
+  .error { background: #3f1d1d; color: #fecaca; }
+}
+.support {
+  margin-top: 32px;
+  padding: 20px;
+  background: var(--card);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+.address-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.address {
+  flex: 1 1 200px;
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+  word-break: break-all;
+  padding: 10px 12px;
+  background: var(--bg);
+  border-radius: 8px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.copy-btn {
+  min-height: var(--btn-h);
+  padding: 0 16px;
+  background: var(--border);
+  color: var(--text);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+}
+.copy-btn:hover { background: var(--muted); color: #fff; }
+.copy-btn.copied { background: var(--good); color: #fff; }
+footer {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.disclaimer { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+@media (max-width: 480px) {
+  .container { padding: 12px; }
+  h1 { font-size: 1.5rem; }
+  .grid { grid-template-columns: 1fr; }
+}
+</style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXX"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-XXXXXXX');
+</script>
+</head>
+<body>
+<div class="container">
+  <div class="top-wallet">
+    <a class="wallet-link" href="https://monzero.org" target="_blank" rel="noopener">Dapatkan Dompet</a>
+  </div>
+  <h1>Kalkulator Mining Monzero (XMZ)</h1>
+  <p class="lead">Perkiraan hadiah XMZ berdasarkan hashrate Anda dan data jaringan langsung. Ini hanya rata-rata teoretis, bukan jaminan penghasilan atau jadwal pembayaran pool.</p>
+
+  <h2>Data jaringan saat ini</h2>
+  <div class="grid" id="network-grid">
+    <div class="card">
+      <div>Hashrate jaringan</div>
+      <div class="stat muted" id="net-hash">memuat…</div>
+    </div>
+    <div class="card">
+      <div>Tinggi blok</div>
+      <div class="stat muted" id="net-height">memuat…</div>
+    </div>
+    <div class="card">
+      <div>Difficulty</div>
+      <div class="stat muted" id="net-diff">memuat…</div>
+    </div>
+    <div class="card">
+      <div>Hadiah blok terakhir</div>
+      <div class="stat muted" id="block-reward">memuat…</div>
+    </div>
+    <div class="card">
+      <div>Fee pool</div>
+      <div class="stat muted" id="pool-fee">memuat…</div>
+    </div>
+    <div class="card">
+      <div>Miner di pool</div>
+      <div class="stat muted" id="pool-miners">memuat…</div>
+    </div>
+  </div>
+  <div id="fetch-error" class="error" hidden></div>
+  <button type="button" class="btn" id="refresh-btn" style="margin-bottom:24px">Muat ulang data jaringan</button>
+
+  <h2>Pengaturan mining Anda</h2>
+  <div class="card">
+    <label for="hashrate">Hashrate Anda (H/s)</label>
+    <input type="number" id="hashrate" min="0" step="1" placeholder="contoh: 5000" inputmode="decimal">
+    <label for="power">Daya listrik (watt)</label>
+    <input type="number" id="power" min="0" step="1" placeholder="contoh: 65" inputmode="decimal">
+    <label for="price">Harga listrik (per kWh, dalam mata uang Anda)</label>
+    <input type="number" id="price" min="0" step="0.01" placeholder="contoh: 1500" inputmode="decimal">
+    <label for="xmz-price">Harga XMZ (opsional, ketik sendiri)</label>
+    <input type="number" id="xmz-price" min="0" step="0.0001" placeholder="kosongkan jika tidak ingin menghitung nilai" inputmode="decimal">
+    <p class="disclaimer">Masukkan hashrate terukur dari XMRig atau perangkat lunak mining Anda. Daya listrik adalah konsumsi nyata mesin Anda. Fee pool diambil dari data resmi (biasanya 1%).</p>
+    <button type="button" class="btn" id="calc-btn">Hitung perkiraan</button>
+  </div>
+
+  <h2>Perkiraan hadiah dan biaya</h2>
+  <div class="grid results" id="results">
+    <div class="card">
+      <div>XMZ per hari</div>
+      <div class="stat muted" id="xmz-day">—</div>
+    </div>
+    <div class="card">
+      <div>XMZ per minggu</div>
+      <div class="stat muted" id="xmz-week">—</div>
+    </div>
+    <div class="card">
+      <div>XMZ per bulan (30 hari)</div>
+      <div class="stat muted" id="xmz-month">—</div>
+    </div>
+    <div class="card">
+      <div>Biaya listrik per hari</div>
+      <div class="stat muted" id="elec-day">—</div>
+    </div>
+    <div class="card">
+      <div>Biaya listrik per bulan</div>
+      <div class="stat muted" id="elec-month">—</div>
+    </div>
+    <div class="card" id="value-card" hidden>
+      <div>Nilai perkiraan (jika harga diisi)</div>
+      <div class="stat muted" id="value-day">—</div>
+    </div>
+  </div>
+  <p class="disclaimer">Rumus: XMZ per hari = 720 × hadiah blok × hashrate Anda / hashrate jaringan × (1 − fee/100). Blok kira-kira setiap 120 detik. Difficulty dan hadiah berubah. Solo mining bisa lama tanpa blok. Biaya listrik tetap berjalan. Tidak termasuk depresiasi hardware, pajak, atau biaya lain. Tidak ada prediksi harga atau janji profit.</p>
+
+  <h2>Konfigurasi koneksi pool yang optimal</h2>
+  <div class="card">
+    <p>Gunakan alamat wallet Monzero Anda sendiri (bukan alamat bursa). Ganti <code>YOUR_XMZ_ADDRESS</code> dan <code>worker1</code>.</p>
+    <p><strong>Rekomendasi port:</strong></p>
+    <ul>
+      <li><strong>3333</strong> — CPU biasa dan laptop (difficulty awal ~5000)</li>
+      <li><strong>5555</strong> — server dan rig kuat (difficulty awal ~50000)</li>
+      <li><strong>4444</strong> — solo mining (Anda dapat seluruh hadiah blok yang Anda temukan, minus fee 1%)</li>
+    </ul>
+    <p>Untuk difficulty tetap, tambahkan <code>+50000</code> di belakang alamat (contoh: <code>YOUR_XMZ_ADDRESS+50000</code>).</p>
+
+    <h3 style="margin:16px 0 8px;font-size:1.1rem">Perintah XMRig (paling sederhana)</h3>
+    <div class="address-row">
+      <div class="address">xmrig -o pool.monzero.org:3333 -u YOUR_XMZ_ADDRESS -p worker1 -a rx/0</div>
+      <button type="button" class="copy-btn" data-copy="xmrig -o pool.monzero.org:3333 -u YOUR_XMZ_ADDRESS -p worker1 -a rx/0">Salin</button>
+    </div>
+    <p class="disclaimer" style="margin-top:8px">Untuk port 5555 atau 4444, ganti nomor portnya saja.</p>
+
+    <h3 style="margin:16px 0 8px;font-size:1.1rem">Contoh config.json (disarankan)</h3>
+    <div class="address-row">
+      <div class="address" style="white-space:pre-wrap;font-size:0.8rem;min-height:auto;padding:12px">{
+  "autosave": true,
+  "cpu": {
+    "enabled": true,
+    "huge-pages": true
+  },
+  "opencl": false,
+  "cuda": false,
+  "pools": [{
+    "algo": "rx/0",
+    "url": "pool.monzero.org:3333",
+    "user": "YOUR_XMZ_ADDRESS",
+    "pass": "worker1",
+    "keepalive": true,
+    "tls": false
+  }]
+}</div>
+      <button type="button" class="copy-btn" data-copy='{
+  "autosave": true,
+  "cpu": {
+    "enabled": true,
+    "huge-pages": true
+  },
+  "opencl": false,
+  "cuda": false,
+  "pools": [{
+    "algo": "rx/0",
+    "url": "pool.monzero.org:3333",
+    "user": "YOUR_XMZ_ADDRESS",
+    "pass": "worker1",
+    "keepalive": true,
+    "tls": false
+  }]
+}'>Salin</button>
+    </div>
+    <p class="disclaimer">Simpan sebagai <code>config.json</code> di folder XMRig, lalu jalankan <code>xmrig</code> atau <code>xmrig -c config.json</code>. Aktifkan huge pages untuk hashrate lebih tinggi (hingga ~50% lebih baik di RandomX).</p>
+    <p>Cek status koneksi dan pembayaran di <a href="https://pool.monzero.org" target="_blank" rel="noopener">pool.monzero.org</a> (masukkan alamat Anda).</p>
+  </div>
+
+  <h2>Optimasi CPU untuk mining</h2>
+  <div class="card">
+    <p>RandomX (rx/0) dirancang untuk CPU biasa. Optimasi berikut bisa meningkatkan hashrate secara signifikan tanpa biaya tambahan.</p>
+    <ul>
+      <li><strong>Huge pages</strong> — paling penting. Bisa naikkan hashrate hingga ~50%. Di Linux jalankan sebagai root atau <code>sudo sysctl -w vm.nr_hugepages=1280</code> (sesuaikan jumlah). Di Windows jalankan XMRig sebagai Administrator sekali agar hak “Lock pages in memory” aktif.</li>
+      <li><strong>MSR mod</strong> (matikan hardware prefetcher) — XMRig melakukannya otomatis jika dijalankan sebagai admin/root. Bisa tambah hingga ~15%.</li>
+      <li><strong>1GB huge pages</strong> (Linux saja) — tambah 1–3% lagi. Aktifkan dengan <code>"1gb-pages": true</code> di bagian randomx config, atau jalankan sebagai root.</li>
+      <li><strong>Jumlah thread</strong> — biarkan XMRig mengatur otomatis. Idealnya ~1 thread per 2 MB L3 cache. Jangan paksa semua thread jika cache kurang.</li>
+      <li><strong>RAM dual channel</strong> — pasang minimal 2 modul RAM di slot yang benar (cek manual motherboard). Ini salah satu peningkatan gratis terbesar.</li>
+      <li><strong>Pendinginan</strong> — jaga suhu di bawah ~85 °C agar tidak throttle. Pertimbangkan undervolt ringan untuk efisiensi lebih baik (H/s per watt).</li>
+    </ul>
+    <p>Contoh bagian randomx di config.json yang sudah dioptimalkan:</p>
+    <div class="address-row">
+      <div class="address" style="white-space:pre-wrap;font-size:0.8rem;min-height:auto;padding:12px">"randomx": {
+  "mode": "auto",
+  "1gb-pages": true,
+  "wrmsr": true,
+  "rdmsr": true,
+  "numa": true
+}</div>
+      <button type="button" class="copy-btn" data-copy='"randomx": {
+  "mode": "auto",
+  "1gb-pages": true,
+  "wrmsr": true,
+  "rdmsr": true,
+  "numa": true
+}'>Salin</button>
+    </div>
+    <p class="disclaimer">Ukur hashrate sebelum dan sesudah optimasi dengan <code>xmrig --bench=10M</code>. Hasil tergantung CPU, RAM, dan pendinginan. Tidak ada jaminan angka tertentu.</p>
+  </div>
+
+  <h2>Optimasi Mining GPU</h2>
+  <div class="card">
+    <p><strong>Catatan penting:</strong> Monzero memakai algoritma RandomX (rx/0) yang dirancang untuk CPU biasa. Mining dengan GPU dimungkinkan melalui XMRig (OpenCL untuk AMD, CUDA untuk NVIDIA), tetapi biasanya <em>jauh kurang efisien</em> dibanding CPU yang sudah dioptimalkan. Sebagian besar miner menggunakan CPU.</p>
+    <ul>
+      <li>GPU membutuhkan memori besar untuk dataset RandomX (~2 GB). Kartu dengan VRAM kecil sering harus memakai mode light yang jauh lebih lambat.</li>
+      <li>Hashrate GPU pada RandomX biasanya lebih rendah per watt dibanding CPU modern yang bagus.</li>
+      <li>Jika tetap ingin mencoba, aktifkan backend GPU di config dan nonaktifkan CPU jika tidak ingin dual mining.</li>
+    </ul>
+    <p>Contoh aktivasi OpenCL (AMD) atau CUDA (NVIDIA) di config.json:</p>
+    <div class="address-row">
+      <div class="address" style="white-space:pre-wrap;font-size:0.8rem;min-height:auto;padding:12px">"opencl": {
+  "enabled": true,
+  "cache": true
+},
+"cuda": {
+  "enabled": true
+}</div>
+      <button type="button" class="copy-btn" data-copy='"opencl": {
+  "enabled": true,
+  "cache": true
+},
+"cuda": {
+  "enabled": true
+}'>Salin</button>
+    </div>
+    <p class="disclaimer">Untuk CUDA, unduh plugin <code>xmrig-cuda</code> yang sesuai versi XMRig Anda. Ukur hashrate dan konsumsi daya sendiri. Dalam kebanyakan kasus, optimasi CPU memberikan hasil lebih baik untuk Monzero. Tidak ada janji profit.</p>
+  </div>
+
+  <h2>Tuning dan overclocking CPU</h2>
+  <div class="card">
+    <p>Overclocking bisa menaikkan hashrate RandomX, tetapi juga menaikkan suhu, konsumsi daya, dan risiko ketidakstabilan. Untuk mining, efisiensi (hashrate per watt) sering lebih penting daripada hashrate mentah.</p>
+    <ul>
+      <li><strong>Mulai dari undervolt</strong> — banyak CPU modern (terutama Ryzen) bisa diturunkan voltasenya sedikit tanpa kehilangan hashrate. Ini menurunkan suhu dan daya.</li>
+      <li><strong>AMD Ryzen</strong> — gunakan Precision Boost Overdrive (PBO) di BIOS atau Ryzen Master. Naikkan PBO limits (PPT/TDC/EDC) secara bertahap, lalu tes stabilitas. Curve Optimizer (negative offset) sering memberikan hasil bagus.</li>
+      <li><strong>Intel</strong> — all-core overclock atau undervolt lewat BIOS / Intel XTU. Perhatikan thermal throttling.</li>
+      <li><strong>Kecepatan RAM</strong> — RandomX sangat sensitif terhadap bandwidth dan latency memori. Aktifkan XMP/EXPO, lalu coba naikkan frekuensi atau perketat timing jika stabil.</li>
+      <li><strong>Pendinginan</strong> — pastikan cooler mampu. Jaga suhu di bawah 80–85 °C agar tidak throttle. Thermal paste yang bagus dan airflow yang baik membantu.</li>
+      <li><strong>Uji bertahap</strong> — naikkan sedikit, jalankan <code>xmrig --bench=10M</code> atau mining sungguhan selama 30–60 menit, pantau suhu dan error. Jika crash, kembalikan pengaturan.</li>
+    </ul>
+    <p class="disclaimer">Overclocking bisa membatalkan garansi dan memperpendek umur komponen jika berlebihan. Hasil berbeda-beda tergantung CPU, motherboard, RAM, dan pendinginan. Ukur sendiri sebelum dan sesudah. Tidak ada jaminan peningkatan hashrate atau profit.</p>
+  </div>
+
+  <div class="support">
+    <h2 style="margin-top:0">Dukung halaman ini</h2>
+    <p>Jika halaman ini membantu, Anda bisa mengirim XMZ ke alamat berikut. Terima kasih.</p>
+    <div class="address-row">
+      <div class="address" id="support-addr">FYi92aL4jZ283XMzP1QFW44M11eQKdQcAP6Q8FugzXVdQwH7CtSNbwaJAfjGDi1u2EFffo8TSwtjiiMjtkARF2j1MKEXYDk</div>
+      <button type="button" class="copy-btn" data-copy="FYi92aL4jZ283XMzP1QFW44M11eQKdQcAP6Q8FugzXVdQwH7CtSNbwaJAfjGDi1u2EFffo8TSwtjiiMjtkARF2j1MKEXYDk">Salin</button>
+    </div>
+  </div>
+
+  <footer>
+    <p>Decentralised community page: the growing Monzero community builds and promotes it, reusing each other's work and improving the experience through experiments. The project's own site is monzero.org.</p>
+    <p><a href="https://monzero.org/mining/calculator/" target="_blank" rel="noopener">Kalkulator resmi bahasa Inggris</a> · <a href="https://monzero.org" target="_blank" rel="noopener">monzero.org</a> · <a href="https://pool.monzero.org" target="_blank" rel="noopener">pool.monzero.org</a></p>
+  </footer>
+</div>
+
+<script>
+(function() {
+  const API = 'https://pool.monzero.org/api/stats';
+  let data = null;
+  const $ = id => document.getElementById(id);
+
+  function fmtNum(n, digits = 2) {
+    if (n == null || isNaN(n)) return '—';
+    return n.toLocaleString('id-ID', { maximumFractionDigits: digits, minimumFractionDigits: 0 });
+  }
+  function fmtHash(h) {
+    if (h >= 1e9) return fmtNum(h / 1e9, 2) + ' GH/s';
+    if (h >= 1e6) return fmtNum(h / 1e6, 2) + ' MH/s';
+    if (h >= 1e3) return fmtNum(h / 1e3, 1) + ' kH/s';
+    return fmtNum(h, 0) + ' H/s';
+  }
+
+  async function loadStats() {
+    const errEl = $('fetch-error');
+    errEl.hidden = true;
+    ['net-hash','net-height','net-diff','block-reward','pool-fee','pool-miners'].forEach(id => {
+      $(id).textContent = 'memuat…';
+      $(id).classList.add('muted');
+    });
+    try {
+      const res = await fetch(API);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      data = await res.json();
+      const net = data.network || {};
+      const pool = data.pool || {};
+      const cfg = data.config || {};
+      const units = cfg.coinUnits || 1e11;
+      const reward = (pool.blocks && pool.blocks[0] && pool.blocks[0].reward) ? pool.blocks[0].reward / units : null;
+      $('net-hash').textContent = fmtHash(net.hashrate);
+      $('net-height').textContent = net.height != null ? net.height.toLocaleString('id-ID') : '—';
+      $('net-diff').textContent = net.difficulty != null ? fmtNum(net.difficulty, 0) : '—';
+      $('block-reward').textContent = reward != null ? fmtNum(reward, 4) + ' XMZ' : '—';
+      $('pool-fee').textContent = cfg.fee != null ? cfg.fee + '%' : '—';
+      $('pool-miners').textContent = pool.miners != null ? pool.miners.toLocaleString('id-ID') : '—';
+      ['net-hash','net-height','net-diff','block-reward','pool-fee','pool-miners'].forEach(id => $(id).classList.remove('muted'));
+    } catch (e) {
+      errEl.textContent = 'Tidak bisa memuat data jaringan. Periksa koneksi Anda, lalu coba lagi. Halaman tetap bisa digunakan jika Anda memasukkan data sendiri, tetapi perkiraan butuh data live.';
+      errEl.hidden = false;
+      ['net-hash','net-height','net-diff','block-reward','pool-fee','pool-miners'].forEach(id => {
+        $(id).textContent = 'gagal memuat';
+      });
+    }
+  }
+
+  function calculate() {
+    if (!data || !data.network || !data.network.hashrate) {
+      alert('Data jaringan belum siap. Tunggu sebentar atau muat ulang.');
+      return;
+    }
+    const hr = parseFloat($('hashrate').value) || 0;
+    const power = parseFloat($('power').value) || 0;
+    const price = parseFloat($('price').value) || 0;
+    const xmzPrice = parseFloat($('xmz-price').value) || 0;
+    if (hr <= 0) {
+      alert('Masukkan hashrate lebih besar dari 0.');
+      return;
+    }
+    const netHash = data.network.hashrate;
+    const units = data.config.coinUnits || 1e11;
+    const reward = (data.pool.blocks && data.pool.blocks[0]) ? data.pool.blocks[0].reward / units : 0;
+    const fee = data.config.fee || 0;
+    const xmzDay = 720 * reward * hr / netHash * (1 - fee / 100);
+    const xmzWeek = xmzDay * 7;
+    const xmzMonth = xmzDay * 30;
+    const kwhDay = (power / 1000) * 24;
+    const elecDay = kwhDay * price;
+    const elecMonth = elecDay * 30;
+    $('xmz-day').textContent = fmtNum(xmzDay, 6) + ' XMZ';
+    $('xmz-week').textContent = fmtNum(xmzWeek, 4) + ' XMZ';
+    $('xmz-month').textContent = fmtNum(xmzMonth, 4) + ' XMZ';
+    $('elec-day').textContent = price > 0 ? fmtNum(elecDay, 2) : '— (isi harga listrik)';
+    $('elec-month').textContent = price > 0 ? fmtNum(elecMonth, 2) : '— (isi harga listrik)';
+    const valCard = $('value-card');
+    if (xmzPrice > 0) {
+      valCard.hidden = false;
+      $('value-day').textContent = fmtNum(xmzDay * xmzPrice, 2) + ' (per hari)';
+    } else {
+      valCard.hidden = true;
+    }
+    ['xmz-day','xmz-week','xmz-month','elec-day','elec-month','value-day'].forEach(id => {
+      const el = $(id);
+      if (el) el.classList.remove('muted');
+    });
+  }
+
+  function setupCopy() {
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const text = btn.dataset.copy || btn.previousElementSibling.textContent.trim();
+        try {
+          await navigator.clipboard.writeText(text);
+          const orig = btn.textContent;
+          btn.textContent = 'Tersalin!';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1500);
+        } catch (e) {
+          // fallback
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          btn.textContent = 'Tersalin!';
+          setTimeout(() => btn.textContent = 'Salin', 1500);
+        }
+      });
+    });
+  }
+
+  $('refresh-btn').addEventListener('click', loadStats);
+  $('calc-btn').addEventListener('click', calculate);
+  setupCopy();
+  loadStats();
+})();
+</script>
+</body>
+</html>
